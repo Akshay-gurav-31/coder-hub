@@ -1,0 +1,3867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContestTracker — Competitive Programming Command Center</title>
+    <meta name="description"
+        content="Real-time competitive programming contest tracker for LeetCode, Codeforces, CodeChef, GFG">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050a06;
+            --bg2: #090f0a;
+            --surface: rgba(10, 20, 12, 0.85);
+            --surface2: rgba(15, 30, 18, 0.7);
+            --border: rgba(0, 255, 80, 0.12);
+            --border-bright: rgba(0, 255, 80, 0.35);
+            --green: #00ff50;
+            --green-dim: #00c840;
+            --green-glow: rgba(0, 255, 80, 0.18);
+            --green-glow2: rgba(0, 255, 80, 0.06);
+            --leet: #ffa500;
+            --leet-glow: rgba(255, 165, 0, 0.25);
+            --cf: #4c8eff;
+            --cf-glow: rgba(76, 142, 255, 0.25);
+            --cc: #8a2be2;
+            --cc-glow: rgba(138, 43, 226, 0.25);
+            --gfg: #00c853;
+            --gfg-glow: rgba(0, 200, 83, 0.25);
+            --text: #e8f5ea;
+            --text-dim: #7a9e80;
+            --text-muted: #3d5c42;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --font-mono: 'Space Mono', monospace;
+            --font-display: 'Syne', sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f7f1;
+            --bg2: #e8f5ea;
+            --surface: rgba(255, 255, 255, 0.9);
+            --surface2: rgba(240, 248, 242, 0.95);
+            --border: rgba(0, 160, 60, 0.18);
+            --border-bright: rgba(0, 160, 60, 0.45);
+            --green: #007a28;
+            --green-dim: #00a035;
+            --green-glow: rgba(0, 160, 60, 0.14);
+            --green-glow2: rgba(0, 160, 60, 0.05);
+            --text: #0d2b12;
+            --text-dim: #3a6b45;
+            --text-muted: #7aad85;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* GRID BG */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 255, 80, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 80, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* NOISE OVERLAY */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            opacity: 0.4;
+            z-index: 0;
+        }
+
+        /* NAV */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            height: 64px;
+            background: rgba(5, 10, 6, 0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] nav {
+            background: rgba(240, 248, 242, 0.82);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+            color: var(--green);
+            text-shadow: 0 0 20px var(--green-glow);
+        }
+
+        .nav-brand .dot {
+            width: 10px;
+            height: 10px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+            box-shadow: 0 0 12px var(--green);
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.7;
+            }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-links button {
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links button:hover,
+        .nav-links button.active {
+            color: var(--green);
+            border-color: var(--border-bright);
+            background: var(--green-glow2);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 3px;
+        }
+
+        .theme-toggle .knob {
+            width: 20px;
+            height: 20px;
+            background: var(--green);
+            border-radius: 50%;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 10px var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle .knob svg {
+            width: 11px;
+            height: 11px;
+            stroke: #050a06;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        [data-theme="light"] .theme-toggle .knob {
+            transform: translateX(24px);
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            padding: 80px 32px 60px;
+            text-align: center;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(0, 255, 80, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-glow2);
+            border: 1px solid var(--border-bright);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--green);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .hero-badge .blink {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--text) 30%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.7s ease 0.1s both;
+        }
+
+        .hero-sub {
+            margin-top: 16px;
+            color: var(--text-dim);
+            font-size: 1.05rem;
+            font-family: var(--font-mono);
+            animation: fadeInUp 0.7s ease 0.2s both;
+        }
+
+        /* HERO DYNAMIC */
+        .hero-featured {
+            margin: 40px auto 0;
+            max-width: 1000px;
+            min-height: 380px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-card {
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            text-align: left;
+            position: relative;
+            backdrop-filter: blur(24px);
+            animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 40px var(--hero-glow, var(--green-glow));
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, var(--hero-accent, var(--green-glow)), transparent 60%);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .hero-platform {
+            margin-top: 24px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--hero-color, var(--green));
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin: 12px 0 24px;
+            color: white;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-meta-grid {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .h-meta-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .h-meta-value {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-hero-main {
+            padding: 14px 28px;
+            border-radius: 12px;
+            background: white;
+            color: black;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-hero-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.2);
+            background: #f0f0f0;
+        }
+
+        .btn-hero-sec {
+            padding: 14px 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-hero-sec:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-timer-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 32px;
+            position: relative;
+        }
+
+        .h-timer-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 20px;
+        }
+
+        .h-timer-grid {
+            display: flex;
+            gap: 16px;
+        }
+
+        .h-timer-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .h-timer-num {
+            font-family: var(--font-mono);
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1;
+        }
+
+        .h-timer-sep {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 200;
+            padding-top: 4px;
+        }
+
+        .h-timer-sub {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        /* Hero Skeleton */
+        .sk-hero {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+        }
+
+        .sk-h-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sk-h-tag {
+            width: 120px;
+            height: 24px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+
+        .sk-h-platform {
+            width: 150px;
+            height: 16px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .sk-h-title-1 {
+            width: 90%;
+            height: 48px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .sk-h-title-2 {
+            width: 60%;
+            height: 48px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .sk-h-meta {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .sk-h-meta-item {
+            width: 100px;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        .sk-h-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .sk-h-btn-m {
+            width: 140px;
+            height: 48px;
+            border-radius: 12px;
+        }
+
+        .sk-h-btn-s {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+        }
+
+        .sk-h-right {
+            width: 100%;
+            height: 100%;
+            min-height: 240px;
+            border-radius: 20px;
+        }
+
+        @media (max-width: 768px) {
+
+            .hero-card,
+            .sk-hero {
+                grid-template-columns: 1fr;
+                padding: 24px;
+                gap: 24px;
+            }
+
+            .h-timer-num {
+                font-size: 1.8rem;
+            }
+
+            .h-timer-unit {
+                min-width: 45px;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .hero-featured {
+                min-height: auto;
+            }
+        }
+
+        /* LIGHT MODE OVERRIDES - HERO DYNAMIC */
+        [data-theme="light"] .hero-card {
+            background: var(--surface2);
+            border-color: rgba(0, 160, 60, 0.25);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.08);
+            /* Glow removed */
+        }
+
+        [data-theme="light"] .hero-card::before {
+            opacity: 0.05;
+        }
+
+        [data-theme="light"] .hero-title,
+        [data-theme="light"] .h-meta-value,
+        [data-theme="light"] .h-timer-num {
+            color: var(--text) !important;
+        }
+
+        [data-theme="light"] .hero-tag {
+            background: rgba(0, 160, 60, 0.05);
+            border-color: rgba(0, 160, 60, 0.15);
+            color: var(--text-dim);
+        }
+
+        [data-theme="light"] .h-meta-label,
+        [data-theme="light"] .h-timer-label,
+        [data-theme="light"] .h-timer-sub {
+            color: var(--text-muted);
+        }
+
+        [data-theme="light"] .hero-timer-wrap {
+            background: rgba(255, 255, 255, 0.5);
+            border-color: var(--border);
+        }
+
+        [data-theme="light"] .h-timer-sep {
+            color: var(--border-bright);
+        }
+
+        [data-theme="light"] .btn-hero-main {
+            background: #ffffff;
+            color: var(--green) !important;
+            border: 1px solid var(--border-bright);
+            box-shadow: 0 10px 30px rgba(0, 160, 60, 0.08);
+        }
+
+        [data-theme="light"] .btn-hero-sec {
+            background: white;
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        /* STATS STRIP */
+        .stats-strip {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin: 40px 32px 0;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            z-index: 1;
+            position: relative;
+            animation: fadeInUp 0.7s ease 0.3s both;
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 24px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-item:hover {
+            background: var(--green-glow2);
+        }
+
+        .stat-num {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--green);
+            text-shadow: 0 0 20px var(--green-glow);
+            counter-reset: num var(--n);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 4px;
+            font-family: var(--font-mono);
+        }
+
+        /* PLATFORM FILTER */
+        .platform-filter {
+            display: flex;
+            gap: 8px;
+            padding: 32px 32px 0;
+            flex-wrap: wrap;
+            z-index: 1;
+            position: relative;
+        }
+
+        .platform-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+        }
+
+        .platform-chip .chip-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .platform-chip:hover {
+            border-color: var(--border-bright);
+            color: var(--text);
+        }
+
+        .platform-chip.active {
+            color: var(--text);
+        }
+
+        .platform-chip[data-p="all"].active {
+            border-color: var(--green);
+            color: var(--green);
+            background: var(--green-glow2);
+        }
+
+        .platform-chip[data-p="leetcode"].active {
+            border-color: var(--leet);
+            color: var(--leet);
+            background: rgba(255, 165, 0, 0.08);
+        }
+
+        .platform-chip[data-p="codeforces"].active {
+            border-color: var(--cf);
+            color: var(--cf);
+            background: rgba(76, 142, 255, 0.08);
+        }
+
+        .platform-chip[data-p="codechef"].active {
+            border-color: var(--cc);
+            color: var(--cc);
+            background: rgba(138, 43, 226, 0.08);
+        }
+
+        .platform-chip[data-p="gfg"].active {
+            border-color: var(--gfg);
+            color: var(--gfg);
+            background: rgba(0, 200, 83, 0.08);
+        }
+
+        /* MAIN GRID */
+        .main-content {
+            padding: 24px 32px 100px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        /* CONTEST GRID */
+        .contest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .contest-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s cubic-bezier(0.34, 1.1, 0.64, 1);
+            overflow: hidden;
+            cursor: pointer;
+            animation: fadeInUp 0.5s ease both;
+        }
+
+        .contest-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 60%, var(--card-glow, rgba(0, 255, 80, 0.04)));
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        .contest-card::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -60%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.08) 50%, transparent 60%);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        .contest-card:hover::after {
+            top: -100%;
+            left: 140%;
+        }
+
+        .contest-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-color: var(--card-border, var(--border-bright));
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 30px var(--card-shadow, var(--green-glow));
+        }
+
+        .contest-card[data-p="leetcode"] {
+            --card-glow: rgba(255, 165, 0, 0.06);
+            --card-border: rgba(255, 165, 0, 0.4);
+            --card-shadow: rgba(255, 165, 0, 0.15);
+        }
+
+        .contest-card[data-p="codeforces"] {
+            --card-glow: rgba(76, 142, 255, 0.06);
+            --card-border: rgba(76, 142, 255, 0.4);
+            --card-shadow: rgba(76, 142, 255, 0.15);
+        }
+
+        .contest-card[data-p="codechef"] {
+            --card-glow: rgba(138, 43, 226, 0.06);
+            --card-border: rgba(138, 43, 226, 0.4);
+            --card-shadow: rgba(138, 43, 226, 0.15);
+        }
+
+        .contest-card[data-p="gfg"] {
+            --card-glow: rgba(0, 200, 83, 0.06);
+            --card-border: rgba(0, 200, 83, 0.4);
+            --card-shadow: rgba(0, 200, 83, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            flex-shrink: 0;
+        }
+
+        .platform-badge.leet {
+            background: rgba(255, 165, 0, 0.15);
+            color: var(--leet);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+        }
+
+        .platform-badge.cf {
+            background: rgba(76, 142, 255, 0.15);
+            color: var(--cf);
+            border: 1px solid rgba(76, 142, 255, 0.3);
+        }
+
+        .platform-badge.cc {
+            background: rgba(138, 43, 226, 0.15);
+            color: var(--cc);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .platform-badge.gfg {
+            background: rgba(0, 200, 83, 0.15);
+            color: var(--gfg);
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+
+        .card-status {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .card-status.upcoming {
+            background: rgba(0, 255, 80, 0.1);
+            color: var(--green);
+            border: 1px solid rgba(0, 255, 80, 0.25);
+        }
+
+        .card-status.live {
+            background: rgba(255, 60, 60, 0.15);
+            color: #ff6060;
+            border: 1px solid rgba(255, 60, 60, 0.3);
+            animation: blink-border 1s infinite;
+        }
+
+        @keyframes blink-border {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.6
+            }
+        }
+
+        .card-title {
+            margin-top: 16px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.4;
+            color: var(--text);
+        }
+
+        .card-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+
+
+        .meta-label {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .meta-value {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .card-countdown {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .countdown-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .countdown-value {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--green);
+            text-shadow: 0 0 10px var(--green-glow);
+            letter-spacing: 0.05em;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-register {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-bright);
+            background: var(--green-glow2);
+            color: var(--green);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-register:hover {
+            background: var(--green-glow);
+            box-shadow: 0 0 20px var(--green-glow);
+        }
+
+        .btn-cal {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn-cal:hover {
+            border-color: var(--border-bright);
+            color: var(--text-dim);
+        }
+
+        /* ======= MIRROR SKELETON SYSTEM ======= */
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .sk {
+            background: linear-gradient(90deg, var(--surface) 0%, var(--surface) 30%, rgba(0, 255, 80, 0.08) 50%, var(--surface) 70%, var(--surface) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        /* Contest Card Skeleton */
+        .sk-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sk-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sk-badge {
+            height: 22px;
+            width: 72px;
+            border-radius: 6px;
+        }
+
+        .sk-status {
+            height: 22px;
+            width: 80px;
+            border-radius: 6px;
+        }
+
+        .sk-title-1 {
+            height: 18px;
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .sk-title-2 {
+            height: 18px;
+            width: 65%;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .sk-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sk-meta-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sk-meta-label {
+            height: 10px;
+            width: 50px;
+            border-radius: 4px;
+        }
+
+        .sk-meta-value {
+            height: 14px;
+            width: 90px;
+            border-radius: 4px;
+        }
+
+        .sk-countdown {
+            height: 44px;
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sk-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sk-btn-main {
+            height: 38px;
+            flex: 1;
+            border-radius: 8px;
+        }
+
+        .sk-btn-icon {
+            height: 38px;
+            width: 42px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .sk-card:nth-child(1) .sk {
+            animation-delay: 0s
+        }
+
+        .sk-card:nth-child(2) .sk {
+            animation-delay: 0.18s
+        }
+
+        .sk-card:nth-child(3) .sk {
+            animation-delay: 0.36s
+        }
+
+        .sk-card:nth-child(4) .sk {
+            animation-delay: 0.54s
+        }
+
+        .sk-card:nth-child(5) .sk {
+            animation-delay: 0.72s
+        }
+
+        .sk-card:nth-child(6) .sk {
+            animation-delay: 0.9s
+        }
+
+        /* Stats skeleton */
+        .sk-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 24px;
+            flex: 1;
+            border-right: 1px solid var(--border);
+        }
+
+        .sk-stat:last-child {
+            border-right: none
+        }
+
+        .sk-stat-icon {
+            height: 16px;
+            width: 16px;
+            border-radius: 4px
+        }
+
+        .sk-stat-num {
+            height: 32px;
+            width: 48px;
+            border-radius: 6px
+        }
+
+        .sk-stat-label {
+            height: 10px;
+            width: 70px;
+            border-radius: 4px
+        }
+
+        /* Calendar skeleton */
+        .sk-cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px
+        }
+
+        .sk-cal-month {
+            height: 32px;
+            width: 180px;
+            border-radius: 8px
+        }
+
+        .sk-cal-nav {
+            display: flex;
+            gap: 8px
+        }
+
+        .sk-cal-nav-btn {
+            height: 36px;
+            border-radius: 8px
+        }
+
+        .sk-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px
+        }
+
+        .sk-cal-label {
+            height: 28px;
+            border-radius: 4px
+        }
+
+        .sk-cal-day {
+            height: 80px;
+            border-radius: 10px
+        }
+
+        /* Weekly skeleton */
+        .sk-week-row {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2px
+        }
+
+        .sk-week-label {
+            width: 100px;
+            flex-shrink: 0;
+            padding: 16px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .sk-week-day-name {
+            height: 10px;
+            width: 30px;
+            border-radius: 4px
+        }
+
+        .sk-week-day-num {
+            height: 22px;
+            width: 28px;
+            border-radius: 6px
+        }
+
+        .sk-week-contests {
+            flex: 1;
+            padding: 12px;
+            background: var(--surface2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 60px;
+            align-content: flex-start
+        }
+
+        .sk-week-pill {
+            height: 30px;
+            border-radius: 8px
+        }
+
+        .sk-week-row:nth-child(1) .sk {
+            animation-delay: 0s
+        }
+
+        .sk-week-row:nth-child(2) .sk {
+            animation-delay: 0.12s
+        }
+
+        .sk-week-row:nth-child(3) .sk {
+            animation-delay: 0.24s
+        }
+
+        .sk-week-row:nth-child(4) .sk {
+            animation-delay: 0.36s
+        }
+
+        .sk-week-row:nth-child(5) .sk {
+            animation-delay: 0.48s
+        }
+
+        .sk-week-row:nth-child(6) .sk {
+            animation-delay: 0.6s
+        }
+
+        .sk-week-row:nth-child(7) .sk {
+            animation-delay: 0.72s
+        }
+
+        .sk-chip {
+            height: 36px;
+            border-radius: 100px
+        }
+
+        /* Calendar day nth delays */
+        .sk-cal-day:nth-child(7n+1) .sk {
+            animation-delay: 0.05s
+        }
+
+        .sk-cal-day:nth-child(7n+2) .sk {
+            animation-delay: 0.1s
+        }
+
+        .sk-cal-day:nth-child(7n+3) .sk {
+            animation-delay: 0.15s
+        }
+
+        .sk-cal-day:nth-child(7n+4) .sk {
+            animation-delay: 0.2s
+        }
+
+        .sk-cal-day:nth-child(7n+5) .sk {
+            animation-delay: 0.25s
+        }
+
+        .sk-cal-day:nth-child(7n+6) .sk {
+            animation-delay: 0.3s
+        }
+
+        .sk-cal-day:nth-child(7n) .sk {
+            animation-delay: 0.35s
+        }
+
+        /* Marquee pill skeleton */
+        .sk-marquee-pill {
+            height: 36px;
+            border-radius: 100px;
+            flex-shrink: 0
+        }
+
+        /* OLD compat */
+        .skeleton {
+            background: linear-gradient(90deg, var(--surface) 25%, rgba(0, 255, 80, 0.04) 50%, var(--surface) 75%);
+            background-size: 400% 100%;
+            animation: shimmer 1.8s infinite;
+            border-radius: 8px
+        }
+
+        /* SCROLL MARQUEE */
+        .marquee-section {
+            padding: 32px 0 0;
+            overflow: hidden;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+            margin-top: 32px;
+        }
+
+        .marquee-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            padding: 0 32px;
+            margin-bottom: 16px;
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 16px;
+            width: max-content;
+            animation: scroll 40s linear infinite;
+            padding: 0 0 32px;
+        }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(-50%)
+            }
+        }
+
+        .marquee-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            background: var(--surface);
+            white-space: nowrap;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            backdrop-filter: blur(8px);
+        }
+
+        .marquee-item .mi-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* ======= PRO CALENDAR ======= */
+        .calendar-wrap {
+            margin-top: 24px;
+        }
+
+        /* Top bar: month title + view toggle + nav */
+        .cal-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cal-title-group {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .cal-month-name {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .cal-year {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .cal-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-today-btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .cal-today-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .cal-nav-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .cal-nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-dim);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .cal-nav-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .cal-nav-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Platform legend */
+        .cal-legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cal-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .cal-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Day header row */
+        .cal-day-headers {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            margin-bottom: 4px;
+        }
+
+        .cal-day-header {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 6px 0 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cal-day-header.weekend {
+            color: rgba(255, 100, 100, 0.5);
+        }
+
+        /* Main calendar grid */
+        .cal-grid-main {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        /* Individual day cell */
+        .cal-cell {
+            min-height: 100px;
+            padding: 8px 6px 6px;
+            border-radius: 10px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, transform 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cal-cell.empty {
+            background: transparent;
+            border-color: transparent;
+            cursor: default;
+        }
+
+        .cal-cell.other-month {
+            opacity: 0.35;
+        }
+
+        .cal-cell.today {
+            border-color: var(--green);
+            background: var(--green-glow2);
+            box-shadow: inset 0 0 0 1px var(--green);
+        }
+
+        .cal-cell.has-events {
+            border-color: var(--border-bright);
+        }
+
+        .cal-cell:not(.empty):hover {
+            border-color: var(--border-bright);
+            background: var(--surface);
+            transform: scale(1.02);
+            z-index: 2;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .cal-cell.weekend-cell {
+            background: rgba(255, 50, 50, 0.03);
+        }
+
+        .cal-cell.today.weekend-cell {
+            background: var(--green-glow2);
+        }
+
+        /* Day number */
+        .cal-cell-num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            transition: all 0.15s;
+        }
+
+        .cal-cell.today .cal-cell-num {
+            background: var(--green);
+            color: #050a06;
+            font-weight: 800;
+            box-shadow: 0 0 12px var(--green-glow);
+        }
+
+        .cal-cell.weekend-cell:not(.today) .cal-cell-num {
+            color: rgba(255, 120, 120, 0.7);
+        }
+
+        /* Event pills inside cell */
+        .cal-cell-events {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .cal-event-pill {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.52rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.02em;
+            border-left: 2px solid;
+            line-height: 1.6;
+            transition: opacity 0.15s;
+        }
+
+        .cal-event-pill:hover {
+            opacity: 0.8;
+        }
+
+        .cal-more-pill {
+            font-family: var(--font-mono);
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            padding: 1px 4px;
+            cursor: pointer;
+        }
+
+        /* Event dot row for small cells */
+        .cal-dot-row {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .cal-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* === POPOVER === */
+        .cal-popover {
+            position: fixed;
+            z-index: 500;
+            width: 280px;
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+            backdrop-filter: blur(20px);
+            animation: popoverIn 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+            pointer-events: auto;
+        }
+
+        @keyframes popoverIn {
+            from {
+                opacity: 0;
+                transform: scale(0.92) translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .cal-popover-date {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cal-popover-close {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .cal-popover-close:hover {
+            border-color: var(--border-bright);
+            color: var(--text);
+        }
+
+        .cal-popover-event {
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .cal-popover-event:last-child {
+            margin-bottom: 0;
+        }
+
+        .cal-popover-event:hover {
+            transform: translateX(3px);
+        }
+
+        .cal-popover-event-name {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: var(--text);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .cal-popover-event-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cal-popover-platform {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .cal-popover-time {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cal-popover-duration {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .cal-popover-footer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 6px;
+        }
+
+        .cal-pop-btn {
+            flex: 1;
+            padding: 7px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            cursor: pointer;
+            border: 1px solid var(--border-bright);
+            background: var(--green-glow2);
+            color: var(--green);
+            transition: all 0.15s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+
+        .cal-pop-btn:hover {
+            background: var(--green-glow);
+        }
+
+        .cal-pop-btn.secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+
+        .cal-pop-btn.secondary:hover {
+            border-color: var(--border-bright);
+            color: var(--text-dim);
+        }
+
+        .cal-no-events {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 12px 0;
+        }
+
+        @media (max-width: 768px) {
+            .cal-cell {
+                min-height: 56px;
+                padding: 5px 4px 4px;
+            }
+
+            .cal-cell-num {
+                width: 22px;
+                height: 22px;
+                font-size: 0.65rem;
+                margin-bottom: 3px;
+            }
+
+            .cal-event-pill {
+                display: none;
+            }
+
+            .cal-dot-row {
+                display: flex;
+            }
+
+            .cal-popover {
+                width: 260px;
+            }
+
+            .cal-legend {
+                gap: 10px;
+            }
+        }
+
+        /* WEEKLY VIEW */
+        .weekly-grid {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .week-day {
+            display: flex;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .week-day:hover {
+            border-color: var(--border-bright);
+        }
+
+        .week-day.today-day {
+            border-color: var(--green);
+        }
+
+        .week-label {
+            width: 100px;
+            flex-shrink: 0;
+            padding: 16px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .week-label-day {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .week-label-date {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        .today-day .week-label-date {
+            color: var(--green);
+        }
+
+        .week-label-tag {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            color: var(--green);
+            text-transform: uppercase;
+            display: none;
+        }
+
+        .today-day .week-label-tag {
+            display: block;
+        }
+
+        .week-contests {
+            flex: 1;
+            padding: 12px;
+            background: var(--surface2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-content: flex-start;
+            min-height: 60px;
+        }
+
+        .week-contest-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            border: 1px solid;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .week-contest-pill:hover {
+            transform: scale(1.03);
+        }
+
+        .week-contest-pill.leet {
+            color: var(--leet);
+            border-color: rgba(255, 165, 0, 0.3);
+            background: rgba(255, 165, 0, 0.08);
+        }
+
+        .week-contest-pill.cf {
+            color: var(--cf);
+            border-color: rgba(76, 142, 255, 0.3);
+            background: rgba(76, 142, 255, 0.08);
+        }
+
+        .week-contest-pill.cc {
+            color: var(--cc);
+            border-color: rgba(138, 43, 226, 0.3);
+            background: rgba(138, 43, 226, 0.08);
+        }
+
+        .week-contest-pill.gfg {
+            color: var(--gfg);
+            border-color: rgba(0, 200, 83, 0.3);
+            background: rgba(0, 200, 83, 0.08);
+        }
+
+        .no-contests {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            padding: 8px;
+        }
+
+        /* MOBILE NAV */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(5, 10, 6, 0.92);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+            flex-direction: row;
+            justify-content: space-around;
+        }
+
+        [data-theme="light"] .mobile-nav {
+            background: rgba(240, 248, 242, 0.95);
+        }
+
+        .mobile-nav button {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            cursor: pointer;
+            padding: 6px;
+            transition: color 0.2s;
+        }
+
+        .mobile-nav button.active {
+            color: var(--green);
+        }
+
+        .mobile-nav button .mn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-nav button .mn-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* REFRESH BTN */
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .refresh-btn.spinning .refresh-icon {
+            animation: spin 0.8s linear infinite;
+        }
+
+        .refresh-btn .refresh-icon svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-cal svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .empty-state .big {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-state .big svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* INSTANT THEME SWITCH - disable all transitions momentarily */
+        .no-transition *,
+        .no-transition *::before,
+        .no-transition *::after {
+            transition: none !important;
+            animation-duration: 0.001ms !important;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            right: 24px;
+            z-index: 999;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--green);
+            color: var(--green);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 20px var(--green-glow);
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.5s forwards;
+            backdrop-filter: blur(12px);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(120%);
+                opacity: 0
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            nav {
+                padding: 0 16px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 48px 16px 32px;
+            }
+
+            .stats-strip {
+                margin: 24px 16px 0;
+                flex-wrap: wrap;
+            }
+
+            .stat-item {
+                flex: 1 1 45%;
+            }
+
+            .platform-filter {
+                padding: 20px 16px 0;
+            }
+
+            .main-content {
+                padding: 16px 16px 120px;
+            }
+
+            .contest-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-nav {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .cal-grid {
+                font-size: 0.6rem;
+            }
+
+            .cal-day {
+                min-height: 56px;
+            }
+
+            .week-label {
+                width: 72px;
+                padding: 10px;
+            }
+        }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 20px;
+            background: var(--green);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .section-meta {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .sort-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .sort-select:hover {
+            border-color: var(--border-bright);
+        }
+
+        /* Content fade-in after skeleton */
+        .content-fade {
+            animation: contentFadeIn 0.4s ease both;
+        }
+
+        @keyframes contentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* stat-num opacity animation */
+        @keyframes statPop {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-num {
+            animation: statPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="nav-brand">
+            <span class="dot"></span>
+            ContestTracker
+        </div>
+        <div class="nav-links">
+            <button class="active" onclick="switchView('contests',this)"
+                style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24"
+                    style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+                </svg>Contests</button>
+            <button onclick="switchView('calendar',this)" style="display:flex;align-items:center;gap:6px"><svg
+                    viewBox="0 0 24 24"
+                    style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>Calendar</button>
+            <button onclick="switchView('weekly',this)" style="display:flex;align-items:center;gap:6px"><svg
+                    viewBox="0 0 24 24"
+                    style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>Weekly</button>
+        </div>
+        <div class="nav-actions">
+            <button class="refresh-btn" id="refreshBtn" onclick="handleRefresh()">
+                <span class="refresh-icon"><svg viewBox="0 0 24 24">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                        <path d="M8 16H3v5" />
+                    </svg></span>
+                <span>Refresh</span>
+            </button>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                <div class="knob" id="themeKnob">
+                    <svg id="icon-sun" viewBox="0 0 24 24" style="display:none">
+                        <circle cx="12" cy="12" r="4" />
+                        <line x1="12" y1="2" x2="12" y2="6" />
+                        <line x1="12" y1="18" x2="12" y2="22" />
+                        <line x1="4.22" y1="4.22" x2="7.05" y2="7.05" />
+                        <line x1="16.95" y1="16.95" x2="19.78" y2="19.78" />
+                        <line x1="2" y1="12" x2="6" y2="12" />
+                        <line x1="18" y1="12" x2="22" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="7.05" y2="16.95" />
+                        <line x1="16.95" y1="7.05" x2="19.78" y2="4.22" />
+                    </svg>
+                    <svg id="icon-moon" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-badge"><span class="blink"></span> LIVE TRACKING · 4 PLATFORMS</div>
+        <h1>Competition<br>Headquarters</h1>
+        <p class="hero-sub">LeetCode · Codeforces · CodeChef · GFG</p>
+
+        <!-- Dynamic Hero Section -->
+        <div class="hero-featured" id="heroFeatured">
+            <div class="sk-hero">
+                <div class="sk-h-left">
+                    <div class="sk sk-h-tag"></div>
+                    <div class="sk sk-h-platform"></div>
+                    <div class="sk sk-h-title-1"></div>
+                    <div class="sk sk-h-title-2"></div>
+                    <div class="sk-h-meta">
+                        <div class="sk sk-h-meta-item"></div>
+                        <div class="sk sk-h-meta-item"></div>
+                    </div>
+                    <div class="sk-h-btns">
+                        <div class="sk sk-h-btn-m"></div>
+                        <div class="sk sk-h-btn-s"></div>
+                    </div>
+                </div>
+                <div class="sk sk-h-right"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-strip" id="statsStrip">
+        <div class="sk-stat">
+            <div class="sk sk-stat-icon"></div>
+            <div class="sk sk-stat-num"></div>
+            <div class="sk sk-stat-label"></div>
+        </div>
+        <div class="sk-stat">
+            <div class="sk sk-stat-icon"></div>
+            <div class="sk sk-stat-num"></div>
+            <div class="sk sk-stat-label"></div>
+        </div>
+        <div class="sk-stat">
+            <div class="sk sk-stat-icon"></div>
+            <div class="sk sk-stat-num"></div>
+            <div class="sk sk-stat-label"></div>
+        </div>
+        <div class="sk-stat">
+            <div class="sk sk-stat-icon"></div>
+            <div class="sk sk-stat-num"></div>
+            <div class="sk sk-stat-label"></div>
+        </div>
+    </div>
+
+    <!-- MARQUEE -->
+    <div class="marquee-section" id="marqueeSection">
+        <div class="marquee-label" style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24"
+                style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+                <path d="M18 8l4 4-4 4" />
+                <path d="M6 8l-4 4 4 4" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+            </svg> Scroll · upcoming contests</div>
+        <div class="marquee-track" id="marqueeTrack">
+            <div class="sk sk-marquee-pill" style="width:220px"></div>
+            <div class="sk sk-marquee-pill" style="width:180px"></div>
+            <div class="sk sk-marquee-pill" style="width:240px"></div>
+            <div class="sk sk-marquee-pill" style="width:200px"></div>
+            <div class="sk sk-marquee-pill" style="width:190px"></div>
+            <div class="sk sk-marquee-pill" style="width:210px"></div>
+            <div class="sk sk-marquee-pill" style="width:230px"></div>
+            <div class="sk sk-marquee-pill" style="width:175px"></div>
+        </div>
+    </div>
+
+    <!-- PLATFORM FILTER -->
+    <div class="platform-filter">
+        <div class="platform-chip active" data-p="all" onclick="filterPlatform('all',this)">
+            <span class="chip-dot" style="background:var(--green)"></span> All Platforms
+        </div>
+        <div class="platform-chip" data-p="leetcode" onclick="filterPlatform('leetcode',this)">
+            <span class="chip-dot" style="background:var(--leet)"></span> LeetCode
+        </div>
+        <div class="platform-chip" data-p="codeforces" onclick="filterPlatform('codeforces',this)">
+            <span class="chip-dot" style="background:var(--cf)"></span> Codeforces
+        </div>
+        <div class="platform-chip" data-p="codechef" onclick="filterPlatform('codechef',this)">
+            <span class="chip-dot" style="background:var(--cc)"></span> CodeChef
+        </div>
+        <div class="platform-chip" data-p="gfg" onclick="filterPlatform('gfg',this)">
+            <span class="chip-dot" style="background:var(--gfg)"></span> GFG
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- CONTESTS VIEW -->
+        <div class="view-panel active" id="view-contests">
+            <div class="section-header">
+                <div class="section-title">Upcoming Contests</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <span class="section-meta" id="contest-count">Loading...</span>
+                    <select class="sort-select" onchange="sortContests(this.value)">
+                        <option value="time">Sort by Time</option>
+                        <option value="duration">Sort by Duration</option>
+                        <option value="platform">Sort by Platform</option>
+                    </select>
+                </div>
+            </div>
+            <div class="contest-grid" id="contestGrid">
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+                <div class="sk-card">
+                    <div class="sk-card-header">
+                        <div class="sk sk-badge"></div>
+                        <div class="sk sk-status"></div>
+                    </div>
+                    <div class="sk sk-title-1"></div>
+                    <div class="sk sk-title-2"></div>
+                    <div class="sk-meta">
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                        <div class="sk-meta-block">
+                            <div class="sk sk-meta-label"></div>
+                            <div class="sk sk-meta-value"></div>
+                        </div>
+                    </div>
+                    <div class="sk sk-countdown"></div>
+                    <div class="sk-actions">
+                        <div class="sk sk-btn-main"></div>
+                        <div class="sk sk-btn-icon"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CALENDAR VIEW -->
+        <div class="view-panel" id="view-calendar">
+            <div class="calendar-wrap">
+                <!-- Top bar -->
+                <div class="cal-topbar">
+                    <div class="cal-title-group">
+                        <span class="cal-month-name" id="calMonthName">—</span>
+                        <span class="cal-year" id="calYearNum"></span>
+                    </div>
+                    <div class="cal-topbar-right">
+                        <button class="cal-today-btn" onclick="calNav(0)">Today</button>
+                        <div class="cal-nav-group">
+                            <button class="cal-nav-btn" onclick="calNav(-1)"><svg viewBox="0 0 24 24">
+                                    <polyline points="15 18 9 12 15 6" />
+                                </svg></button>
+                            <button class="cal-nav-btn" onclick="calNav(1)"><svg viewBox="0 0 24 24">
+                                    <polyline points="9 18 15 12 9 6" />
+                                </svg></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Legend -->
+                <div class="cal-legend">
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-dot" style="background:#ffa500"></div>LeetCode
+                    </div>
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-dot" style="background:#4c8eff"></div>Codeforces
+                    </div>
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-dot" style="background:#8a2be2"></div>CodeChef
+                    </div>
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-dot" style="background:#00c853"></div>GFG
+                    </div>
+                </div>
+                <!-- Day headers -->
+                <div class="cal-day-headers" id="calDayHeaders">
+                    <div class="cal-day-header">Sun</div>
+                    <div class="cal-day-header">Mon</div>
+                    <div class="cal-day-header">Tue</div>
+                    <div class="cal-day-header">Wed</div>
+                    <div class="cal-day-header">Thu</div>
+                    <div class="cal-day-header">Fri</div>
+                    <div class="cal-day-header weekend">Sat</div>
+                </div>
+                <!-- Grid + skeleton -->
+                <div id="calGridWrap">
+                    <div class="sk-cal-grid" id="calGridSkeleton" style="margin-top:3px">
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                        <div class="sk-cal-day">
+                            <div class="sk" style="width:100%;height:100%;border-radius:10px"></div>
+                        </div>
+                    </div>
+                    <div class="cal-grid-main" id="calGrid" style="display:none;margin-top:3px"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEEKLY VIEW -->
+        <div class="view-panel" id="view-weekly">
+            <div class="section-header">
+                <div class="section-title">Next 7 Days</div>
+            </div>
+            <div class="weekly-grid" id="weeklyGrid">
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests">
+                        <div class="sk sk-week-pill" style="width:160px"></div>
+                        <div class="sk sk-week-pill" style="width:120px"></div>
+                    </div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests"></div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests">
+                        <div class="sk sk-week-pill" style="width:180px"></div>
+                        <div class="sk sk-week-pill" style="width:140px"></div>
+                        <div class="sk sk-week-pill" style="width:110px"></div>
+                    </div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests">
+                        <div class="sk sk-week-pill" style="width:130px"></div>
+                    </div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests">
+                        <div class="sk sk-week-pill" style="width:150px"></div>
+                        <div class="sk sk-week-pill" style="width:100px"></div>
+                    </div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests"></div>
+                </div>
+                <div class="sk-week-row">
+                    <div class="sk-week-label">
+                        <div class="sk sk-week-day-name"></div>
+                        <div class="sk sk-week-day-num"></div>
+                    </div>
+                    <div class="sk-week-contests">
+                        <div class="sk sk-week-pill" style="width:170px"></div>
+                        <div class="sk sk-week-pill" style="width:125px"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="mobile-nav">
+        <button class="active" onclick="switchView('contests',this)" id="mn-contests">
+            <span class="mn-icon"><svg viewBox="0 0 24 24">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+                </svg></span>
+            Contests
+        </button>
+        <button onclick="switchView('calendar',this)" id="mn-calendar">
+            <span class="mn-icon"><svg viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg></span>
+            Calendar
+        </button>
+        <button onclick="switchView('weekly',this)" id="mn-weekly">
+            <span class="mn-icon"><svg viewBox="0 0 24 24">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg></span>
+            Weekly
+        </button>
+    </nav>
+
+    <script>
+        // ========= DATA ENGINE =========
+        const PLATFORMS = {
+            leetcode: { name: 'LeetCode', color: '#ffa500', cls: 'leet', glow: 'rgba(255,165,0,0.25)' },
+            codeforces: { name: 'Codeforces', color: '#4c8eff', cls: 'cf', glow: 'rgba(76,142,255,0.25)' },
+            codechef: { name: 'CodeChef', color: '#8a2be2', cls: 'cc', glow: 'rgba(138,43,226,0.25)' },
+            gfg: { name: 'GFG', color: '#00c853', cls: 'gfg', glow: 'rgba(0,200,83,0.25)' }
+        };
+
+        let allContests = [];
+        let filteredContests = [];
+        let currentFilter = 'all';
+        let countdownInterval = null;
+        let calYear, calMonth;
+        let currentView = 'contests';
+
+        // skeletonCard no longer needed - HTML has mirror skeletons
+
+        // ========= REAL DATA ENGINE =========
+        /**
+         * Fetch Codeforces contests using their API directly
+         */
+        async function fetchCodeforcesContests() {
+            try {
+                const response = await fetch('https://codeforces.com/api/contest.list');
+                if (!response.ok) throw new Error(`API responded with status ${response.status}`);
+                const data = await response.json();
+                if (data.status !== 'OK') throw new Error(`API returned error status: ${data.status}`);
+
+                return data.result
+                    .filter(contest => contest.phase === 'BEFORE')
+                    .map(contest => {
+                        const startTime = new Date(contest.startTimeSeconds * 1000);
+                        const durationMs = contest.durationSeconds * 1000;
+                        return {
+                            id: `cf-${contest.id}`,
+                            platform: 'codeforces',
+                            name: contest.name,
+                            url: `https://codeforces.com/contests/${contest.id}`,
+                            startTime: startTime,
+                            duration: durationMs,
+                            endTime: new Date(startTime.getTime() + durationMs),
+                            durationFormatted: formatDuration(durationMs)
+                        };
+                    });
+            } catch (error) {
+                console.error('Error fetching Codeforces contests:', error);
+                return [];
+            }
+        }
+
+        /**
+         * Fetch LeetCode contests using Kontests API
+         */
+        /**
+         * Fetch external contests (LeetCode, CodeChef, GFG) using Kontests API
+         */
+        async function fetchExternalContests() {
+            try {
+                const response = await fetch(`https://kontests.net/api/v1/all?t=${Date.now()}`);
+                if (!response.ok) throw new Error(`API responded with status ${response.status}`);
+                const allData = await response.json();
+
+                const results = [];
+                allData.forEach(c => {
+                    let platform = '';
+                    const site = (c.site || '').toLowerCase();
+                    const url = (c.url || '').toLowerCase();
+
+                    if (site === 'leetcode' || url.includes('leetcode.com')) platform = 'leetcode';
+                    else if (site === 'codechef' || url.includes('codechef.com')) platform = 'codechef';
+                    else if (site === 'geeksforgeeks' || url.includes('geeksforgeeks.org')) platform = 'gfg';
+
+                    if (platform) {
+                        const startTime = new Date(c.start_time);
+                        const endTime = new Date(c.end_time);
+                        const durationMs = endTime.getTime() - startTime.getTime();
+
+                        results.push({
+                            id: `${platform}-api-${c.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${startTime.getTime()}`,
+                            platform: platform,
+                            name: c.name,
+                            url: c.url,
+                            startTime: startTime,
+                            duration: durationMs,
+                            endTime: endTime,
+                            durationFormatted: formatDuration(durationMs)
+                        });
+                    }
+                });
+                return results;
+            } catch (error) {
+                console.warn('Error fetching external contests from API, falling back to cached/local data...', error);
+                return [];
+            }
+        }
+
+        /**
+         * Generate fallback LeetCode data
+         */
+        function generateLeetCodeFallback() {
+            const contests = [];
+            const today = new Date();
+            for (let i = 0; i < 30; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                if (date.getDay() === 0) contests.push(createLeetCodeWeeklyContest(date));
+                if (date.getDay() === 6) {
+                    const weekNumber = getWeekNumber(date);
+                    if (weekNumber % 2 != 0) contests.push(createLeetCodeBiweeklyContest(date));
+                }
+            }
+            return contests;
+        }
+
+        /**
+         * Generate contest data for platforms with fixed schedules (CodeChef, GFG)
+         */
+        function generateContestData() {
+            const contests = [];
+            const today = new Date();
+            for (let i = 0; i < 90; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                if (date.getDay() === 3) contests.push(createCodeChefContest(date));
+                if (date.getDay() === 0) contests.push(createGFGContest(date));
+            }
+            return contests;
+        }
+
+        // --- Helper Factory Functions ---
+        function createLeetCodeWeeklyContest(date) {
+            const contestDate = new Date(date);
+            contestDate.setHours(8, 0, 0, 0);
+            const contestNumber = 431 + Math.floor((date - new Date(2025, 0, 5)) / (7 * 24 * 60 * 60 * 1000));
+            return {
+                id: `lc-weekly-${contestNumber}`,
+                platform: 'leetcode',
+                name: `Weekly Contest ${contestNumber}`,
+                url: `https://leetcode.com/contest/weekly-contest-${contestNumber}/`,
+                startTime: new Date(contestDate),
+                duration: 90 * 60 * 1000,
+                endTime: new Date(contestDate.getTime() + (90 * 60 * 1000)),
+                durationFormatted: '1h 30m'
+            };
+        }
+
+        function createLeetCodeBiweeklyContest(date) {
+            const contestDate = new Date(date);
+            contestDate.setHours(20, 0, 0, 0);
+            const biweeklyNumber = 121 + Math.floor((date - new Date(2025, 0, 4)) / (14 * 24 * 60 * 60 * 1000));
+            return {
+                id: `lc-biweekly-${biweeklyNumber}`,
+                platform: 'leetcode',
+                name: `Biweekly Contest ${biweeklyNumber}`,
+                url: `https://leetcode.com/contest/biweekly-contest-${biweeklyNumber}/`,
+                startTime: new Date(contestDate),
+                duration: 90 * 60 * 1000,
+                endTime: new Date(contestDate.getTime() + (90 * 60 * 1000)),
+                durationFormatted: '1h 30m'
+            };
+        }
+
+        function createCodeChefContest(date) {
+            const contestDate = new Date(date);
+            contestDate.setHours(20, 0, 0, 0);
+            let contestUrl = 'https://www.codechef.com/contests';
+            const startersNumber = 167 + Math.floor((date - new Date(2025, 0, 1)) / (7 * 24 * 60 * 60 * 1000));
+            const dayOfMonth = date.getDate();
+            let contestName;
+            if (dayOfMonth <= 7) contestName = `Long Challenge - ${getMonthName(date)} ${date.getFullYear()}`;
+            else if (dayOfMonth > 7 && dayOfMonth <= 14) contestName = `Cook-Off - ${getMonthName(date)} ${date.getFullYear()}`;
+            else if (dayOfMonth > 14 && dayOfMonth <= 21) {
+                contestName = `Starters ${startersNumber} - ${getMonthName(date)} ${date.getFullYear()}`;
+                contestUrl = `https://www.codechef.com/START${startersNumber}`;
+            } else {
+                contestName = `Starters ${startersNumber} (Lunchtime) - ${getMonthName(date)} ${date.getFullYear()}`;
+                contestUrl = `https://www.codechef.com/START${startersNumber}`;
+            }
+            return {
+                id: `cc-${formatDateSimple(date)}-${contestName.split(' ')[0].toLowerCase()}`,
+                platform: 'codechef',
+                name: contestName,
+                url: contestUrl,
+                startTime: new Date(contestDate),
+                duration: 2 * 60 * 60 * 1000,
+                endTime: new Date(contestDate.getTime() + (2 * 60 * 60 * 1000)),
+                durationFormatted: '2h'
+            };
+        }
+
+        function createGFGContest(date) {
+            const contestDate = new Date(date);
+            const gfgNumber = 84 + Math.floor((date - new Date(2025, 0, 5)) / (7 * 24 * 60 * 60 * 1000));
+            return {
+                id: `gfg-${formatDateSimple(date)}`,
+                platform: 'gfg',
+                name: `Weekly Coding Contest ${gfgNumber} - ${getMonthName(date)} ${date.getDate()}`,
+                url: `https://practice.geeksforgeeks.org/contest/gfg-weekly-coding-contest-${gfgNumber}`,
+                startTime: new Date(contestDate),
+                duration: 2 * 60 * 60 * 1000,
+                endTime: new Date(contestDate.getTime() + (2 * 60 * 60 * 1000)),
+                durationFormatted: '2h'
+            };
+        }
+
+        function getWeekNumber(date) {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        function getMonthName(date) {
+            return date.toLocaleString('default', { month: 'long' });
+        }
+
+        function formatDateSimple(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatDuration(ms) {
+            const h = Math.floor(ms / 3600000);
+            const m = Math.floor((ms % 3600000) / 60000);
+            if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h`;
+            return `${h}h ${m > 0 ? m + 'm' : ''}`.trim();
+        }
+
+        function getStatus(c) {
+            const now = Date.now();
+            const start = c.startTime.getTime();
+            const end = c.endTime.getTime();
+            if (now >= start && now <= end) return 'live';
+            if (now < start) return 'upcoming';
+            return 'ended';
+        }
+
+        function getCountdown(c) {
+            const now = Date.now();
+            const start = c.startTime.getTime();
+            const end = c.endTime.getTime();
+            let diff, label;
+            if (now < start) { diff = start - now; label = 'Starts in'; }
+            else { diff = end - now; label = 'Ends in'; }
+            if (diff <= 0) return { text: 'Ended', label: '' };
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            const text = d > 0 ? `${d}d ${h}h ${m}m` : h > 0 ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`;
+            return { text, label };
+        }
+
+        function gcalUrl(c) {
+            const start = c.startTime.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+            const end = c.endTime.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.name)}&dates=${start}/${end}&details=${encodeURIComponent('Competitive programming contest')}&location=${encodeURIComponent(c.url)}`;
+        }
+
+        function renderHero() {
+            const heroFeatured = document.getElementById('heroFeatured');
+            const now = Date.now();
+            const upcoming = allContests.filter(c => c.startTime.getTime() > now)
+                .sort((a, b) => a.startTime - b.startTime);
+
+            if (!upcoming.length) {
+                heroFeatured.innerHTML = '<div class="empty-state" style="padding:40px; border:1px dashed var(--border); border-radius:12px">No upcoming contests found</div>';
+                return;
+            }
+
+            const c = upcoming[0];
+            const p = PLATFORMS[c.platform];
+            const fmtDate = c.startTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const fmtTime = c.startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            const diff = c.startTime.getTime() - now;
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+
+            heroFeatured.innerHTML = `
+                <div class="hero-card" style="--hero-glow: ${p.glow}; --hero-color: var(--${c.platform})">
+                    <div class="sk-h-left">
+                        <div class="hero-tag"><span class="blink"></span> STARTING NEXT</div>
+                        <div class="hero-platform">${p.name}</div>
+                        <h2 class="hero-title">${c.name}</h2>
+                        <div class="hero-meta-grid">
+                            <div class="hero-meta-item">
+                                <div class="h-meta-label">Schedule</div>
+                                <div class="h-meta-value">${fmtDate} @ ${fmtTime}</div>
+                            </div>
+                            <div class="hero-meta-item">
+                                <div class="h-meta-label">Duration</div>
+                                <div class="h-meta-value">${c.durationFormatted}</div>
+                            </div>
+                        </div>
+                        <div class="hero-btns">
+                            <a href="${c.url}" target="_blank" class="btn-hero-main">Register Now</a>
+                            <button class="btn-hero-sec" onclick="addToCalendar('${c.id}')">
+                                <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-timer-wrap">
+                        <div class="h-timer-label">Countdown</div>
+                        <div class="h-timer-grid" data-hero-cid="${c.id}" data-hero-start="${c.startTime.getTime()}">
+                            <div class="h-timer-unit"><span class="h-timer-num">${d.toString().padStart(2, '0')}</span><span class="h-timer-sub">Days</span></div>
+                            <div class="h-timer-sep">:</div>
+                            <div class="h-timer-unit"><span class="h-timer-num">${h.toString().padStart(2, '0')}</span><span class="h-timer-sub">Hours</span></div>
+                            <div class="h-timer-sep">:</div>
+                            <div class="h-timer-unit"><span class="h-timer-num">${m.toString().padStart(2, '0')}</span><span class="h-timer-sub">Mins</span></div>
+                            <div class="h-timer-sep">:</div>
+                            <div class="h-timer-unit"><span class="h-timer-num">${s.toString().padStart(2, '0')}</span><span class="h-timer-sub">Secs</span></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCard(c, delay = 0) {
+            const p = PLATFORMS[c.platform];
+            const status = getStatus(c);
+            const { text: cdText, label: cdLabel } = getCountdown(c);
+            const fmt = c.startTime.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' +
+                c.startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            return `
+    <div class="contest-card" data-p="${c.platform}" style="animation-delay:${delay}ms" data-id="${c.id}">
+      <div class="card-header">
+        <div class="platform-badge ${p.cls}">${p.name}</div>
+        <div class="card-status ${status}">${status === 'live' ? '● LIVE' : 'UPCOMING'}</div>
+      </div>
+      <div class="card-title">${c.name}</div>
+      <div class="card-meta">
+        <div class="meta-item">
+          <div class="meta-label">Start</div>
+          <div class="meta-value">${fmt}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Duration</div>
+          <div class="meta-value">${c.durationFormatted}</div>
+        </div>
+      </div>
+      <div class="card-countdown">
+        <span class="countdown-label" style="display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${cdLabel}</span>
+        <span class="countdown-value" data-cid="${c.id}">${cdText}</span>
+      </div>
+      <div class="card-actions">
+        <a href="${c.url}" target="_blank" class="btn-register">
+          <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg> Register
+        </a>
+        <button class="btn-cal" onclick="addToCalendar('${c.id}')" title="Add to Google Calendar">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/></svg>
+        </button>
+      </div>
+    </div>`;
+        }
+
+        function renderContests() {
+            const grid = document.getElementById('contestGrid');
+            const count = document.getElementById('contest-count');
+
+            // Populate Hero
+            renderHero();
+
+            if (!filteredContests.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>No contests found</div>`;
+                count.textContent = '0 contests';
+                return;
+            }
+            grid.innerHTML = filteredContests.map((c, i) => renderCard(c, i * 50)).join('');
+            grid.classList.add('content-fade');
+            count.textContent = `${filteredContests.length} contest${filteredContests.length !== 1 ? 's' : ''}`;
+        }
+
+        let isHeroSwapping = false;
+        function updateCountdowns() {
+            const now = Date.now();
+
+            // Update Card Countdowns
+            document.querySelectorAll('[data-cid]').forEach(el => {
+                const c = allContests.find(x => x.id === el.dataset.cid);
+                if (!c) return;
+                const { text } = getCountdown(c);
+                el.textContent = text;
+            });
+
+            // Update Hero Countdown & Auto-Swap Logic
+            const heroTimer = document.querySelector('[data-hero-cid]');
+            if (heroTimer && !isHeroSwapping) {
+                const startTime = parseInt(heroTimer.dataset.heroStart);
+                if (startTime - now <= 0) {
+                    isHeroSwapping = true;
+                    setTimeout(() => {
+                        console.log("Hero contest started! Swapping to next event...");
+                        renderHero();
+                        isHeroSwapping = false;
+                    }, 2000); // 2s delay for visual feedback
+                } else {
+                    const diff = startTime - now;
+                    const d = Math.floor(diff / 86400000);
+                    const h = Math.floor((diff % 86400000) / 3600000);
+                    const m = Math.floor((diff % 3600000) / 60000);
+                    const s = Math.floor((diff % 60000) / 1000);
+
+                    const nums = heroTimer.querySelectorAll('.h-timer-num');
+                    if (nums.length === 4) {
+                        nums[0].textContent = d.toString().padStart(2, '0');
+                        nums[1].textContent = h.toString().padStart(2, '0');
+                        nums[2].textContent = m.toString().padStart(2, '0');
+                        nums[3].textContent = s.toString().padStart(2, '0');
+                    }
+                }
+            }
+        }
+
+        function renderStats() {
+            const now = Date.now();
+            const upcoming = allContests.filter(c => c.startTime.getTime() > now);
+            const live = allContests.filter(c => getStatus(c) === 'live');
+            const weekEnd = new Date(now + 7 * 86400000);
+            const thisWeek = allContests.filter(c => c.startTime <= weekEnd && c.startTime.getTime() > now);
+            const strip = document.getElementById('statsStrip');
+            const SVG = (path) => `<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">${path}</svg>`;
+            const icons = [
+                SVG('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>'),
+                SVG('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+                SVG('<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'),
+                SVG('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+            ];
+            const stats = [
+                { num: allContests.length, label: 'Total Contests' },
+                { num: upcoming.length, label: 'Upcoming' },
+                { num: live.length, label: 'Live Now' },
+                { num: thisWeek.length, label: 'This Week' },
+            ];
+            strip.innerHTML = stats.map((s, i) => `
+    <div class="stat-item" style="animation:fadeInUp 0.4s ease ${i * 0.08}s both">
+      <div style="display:flex;justify-content:center;margin-bottom:4px;opacity:0.4">${icons[i]}</div>
+      <div class="stat-num" style="opacity:0;animation:fadeInUp 0.3s ease ${i * 0.08 + 0.1}s both forwards">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+        }
+
+        function updateStats() {
+            const container = document.getElementById('statsStrip');
+            if (!container || !container.children.length) {
+                renderStats();
+                return;
+            }
+
+            const now = Date.now();
+            const upcoming = allContests.filter(c => c.startTime.getTime() > now);
+            const live = allContests.filter(c => getStatus(c) === 'live');
+            const weekEnd = new Date(now + 7 * 86400000);
+            const thisWeek = allContests.filter(c => c.startTime <= weekEnd && c.startTime.getTime() > now);
+
+            const nums = container.querySelectorAll('.stat-num');
+            if (nums.length === 4) {
+                if (nums[0].textContent != allContests.length) nums[0].textContent = allContests.length;
+                if (nums[1].textContent != upcoming.length) nums[1].textContent = upcoming.length;
+                if (nums[2].textContent != live.length) nums[2].textContent = live.length;
+                if (nums[3].textContent != thisWeek.length) nums[3].textContent = thisWeek.length;
+            }
+        }
+
+        function renderMarquee() {
+            const track = document.getElementById('marqueeTrack');
+            const items = allContests.slice(0, 12);
+            const html = [...items, ...items].map(c => {
+                const p = PLATFORMS[c.platform];
+                const fmt = c.startTime.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                return `<div class="marquee-item"><span class="mi-dot" style="background:${p.color}"></span>${c.name}<span style="color:var(--text-muted)">· ${fmt}</span></div>`;
+            }).join('');
+            track.innerHTML = html;
+        }
+
+        function filterPlatform(p, el) {
+            currentFilter = p;
+            document.querySelectorAll('.platform-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            filteredContests = p === 'all' ? [...allContests] : allContests.filter(c => c.platform === p);
+            renderContests();
+        }
+
+        function sortContests(by) {
+            if (by === 'time') filteredContests.sort((a, b) => a.startTime - b.startTime);
+            if (by === 'duration') filteredContests.sort((a, b) => a.duration - b.duration);
+            if (by === 'platform') filteredContests.sort((a, b) => a.platform.localeCompare(b.platform));
+            renderContests();
+        }
+
+        function addToCalendar(id) {
+            const c = allContests.find(x => x.id === id);
+            if (!c) return;
+            window.open(gcalUrl(c), '_blank');
+            showToast('Opening Google Calendar...');
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg>${msg}</span>`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        // ========= PRO CALENDAR =========
+        let activePopover = null;
+
+        function renderCalendar() {
+            const now = new Date();
+            if (calYear === undefined) { calYear = now.getFullYear(); calMonth = now.getMonth(); }
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('calMonthName').textContent = monthNames[calMonth];
+            document.getElementById('calYearNum').textContent = calYear;
+
+            // Show skeleton, hide real grid
+            const sk = document.getElementById('calGridSkeleton');
+            const grid = document.getElementById('calGrid');
+            if (sk) sk.style.display = 'grid';
+            if (grid) grid.style.display = 'none';
+
+            // Small delay to let skeleton flash on month nav
+            setTimeout(() => {
+                buildCalendarGrid();
+                if (sk) sk.style.display = 'none';
+                if (grid) { grid.style.display = 'grid'; grid.style.animation = 'contentFadeIn 0.25s ease'; }
+            }, 200);
+        }
+
+        function buildCalendarGrid() {
+            const now = new Date();
+            const todayD = now.getDate(), todayM = now.getMonth(), todayY = now.getFullYear();
+            const grid = document.getElementById('calGrid');
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
+
+            let html = '';
+
+            // Prev month trailing days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const d = daysInPrevMonth - i;
+                html += `<div class="cal-cell other-month empty"><div class="cal-cell-num" style="opacity:0.3">${d}</div></div>`;
+            }
+
+            // Current month days
+            for (let d = 1; d <= daysInMonth; d++) {
+                const isToday = d === todayD && calMonth === todayM && calYear === todayY;
+                const dayOfWeek = new Date(calYear, calMonth, d).getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const dayContests = allContests.filter(c => {
+                    const s = c.startTime;
+                    return s.getDate() === d && s.getMonth() === calMonth && s.getFullYear() === calYear;
+                });
+                const hasEvents = dayContests.length > 0;
+
+                let eventsHtml = '';
+                // Desktop: show pill labels up to 3
+                const showPills = dayContests.slice(0, 3);
+                eventsHtml += `<div class="cal-cell-events">`;
+                showPills.forEach(c => {
+                    const p = PLATFORMS[c.platform];
+                    const timeStr = c.startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    eventsHtml += `<div class="cal-event-pill" style="background:${p.color}18;color:${p.color};border-left-color:${p.color};border-radius:4px">${timeStr} ${p.name}</div>`;
+                });
+                if (dayContests.length > 3) {
+                    eventsHtml += `<div class="cal-more-pill">+${dayContests.length - 3} more</div>`;
+                }
+                eventsHtml += `</div>`;
+
+                // Mobile: dots only
+                let dotsHtml = `<div class="cal-dot-row">`;
+                dayContests.slice(0, 4).forEach(c => {
+                    const p = PLATFORMS[c.platform];
+                    dotsHtml += `<div class="cal-dot" style="background:${p.color}"></div>`;
+                });
+                dotsHtml += `</div>`;
+
+                html += `<div class="cal-cell${isToday ? ' today' : ''}${isWeekend ? ' weekend-cell' : ''}${hasEvents ? ' has-events' : ''}"
+      data-day="${d}" data-month="${calMonth}" data-year="${calYear}"
+      onclick="showCalPopover(event, ${d})">
+      <div class="cal-cell-num">${d}</div>
+      ${eventsHtml}
+      ${dotsHtml}
+    </div>`;
+            }
+
+            // Next month leading days to fill 6 rows = 42 cells
+            const totalCells = 42;
+            const filled = firstDay + daysInMonth;
+            const remaining = totalCells - filled;
+            for (let d = 1; d <= remaining; d++) {
+                html += `<div class="cal-cell other-month empty"><div class="cal-cell-num" style="opacity:0.3">${d}</div></div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function showCalPopover(event, day) {
+            closeCalPopover();
+            const contests = allContests.filter(c => {
+                const s = c.startTime;
+                return s.getDate() === day && s.getMonth() === calMonth && s.getFullYear() === calYear;
+            });
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const dateObj = new Date(calYear, calMonth, day);
+            const dateLabel = `${dayNames[dateObj.getDay()]}, ${monthNames[calMonth]} ${day}, ${calYear}`;
+
+            let eventsHtml = '';
+            if (contests.length === 0) {
+                eventsHtml = `<div class="cal-no-events">No contests on this day</div>`;
+            } else {
+                contests.forEach(c => {
+                    const p = PLATFORMS[c.platform];
+                    const timeStr = c.startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    eventsHtml += `
+        <div class="cal-popover-event" style="background:${p.color}0d;border-color:${p.color}40" onclick="window.open('${c.url}','_blank')">
+          <div class="cal-popover-event-name">${c.name}</div>
+          <div class="cal-popover-event-meta">
+            <span class="cal-popover-platform" style="background:${p.color}20;color:${p.color}">${p.name}</span>
+            <span class="cal-popover-time">
+              <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${timeStr}
+            </span>
+            <span class="cal-popover-duration">${c.durationFormatted}</span>
+          </div>
+        </div>`;
+                });
+            }
+
+            const footerHtml = contests.length > 0 ? `
+    <div class="cal-popover-footer">
+      <a href="${contests[0].url}" target="_blank" class="cal-pop-btn">
+        <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        Register
+      </a>
+      <button class="cal-pop-btn secondary" onclick="addToCalendar('${contests[0].id}');closeCalPopover()">
+        <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Add to Cal
+      </button>
+    </div>` : '';
+
+            const pop = document.createElement('div');
+            pop.className = 'cal-popover';
+            pop.id = 'calPopover';
+            pop.innerHTML = `
+    <div class="cal-popover-date">
+      <span>${dateLabel}</span>
+      <button class="cal-popover-close" onclick="closeCalPopover()">
+        <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    ${eventsHtml}
+    ${footerHtml}`;
+
+            document.body.appendChild(pop);
+            activePopover = pop;
+
+            // Smart position
+            const rect = event.currentTarget.getBoundingClientRect();
+            const pw = 280, ph = pop.offsetHeight || 200;
+            let left = rect.left + rect.width / 2 - pw / 2;
+            let top = rect.bottom + 8;
+            if (left + pw > window.innerWidth - 16) left = window.innerWidth - pw - 16;
+            if (left < 16) left = 16;
+            if (top + ph > window.innerHeight - 16) top = rect.top - ph - 8;
+            pop.style.left = left + 'px';
+            pop.style.top = top + window.scrollY + 'px';
+
+            // Close on outside click
+            setTimeout(() => {
+                document.addEventListener('click', outsidePopoverClick);
+            }, 10);
+        }
+
+        function outsidePopoverClick(e) {
+            const pop = document.getElementById('calPopover');
+            if (pop && !pop.contains(e.target)) {
+                closeCalPopover();
+            }
+        }
+
+        function closeCalPopover() {
+            const pop = document.getElementById('calPopover');
+            if (pop) pop.remove();
+            activePopover = null;
+            document.removeEventListener('click', outsidePopoverClick);
+        }
+
+        function calNav(dir) {
+            closeCalPopover();
+            if (dir === 0) { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); }
+            else { calMonth += dir; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } }
+            renderCalendar();
+        }
+
+        // ========= WEEKLY =========
+        function renderWeekly() {
+            const grid = document.getElementById('weeklyGrid');
+            const now = new Date();
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(now);
+                d.setDate(now.getDate() + i);
+                d.setHours(0, 0, 0, 0);
+                const next = new Date(d); next.setDate(d.getDate() + 1);
+                const isToday = i === 0;
+                const dayContests = allContests.filter(c => c.startTime >= d && c.startTime < next);
+                const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const pillsHtml = dayContests.length
+                    ? dayContests.map(c => {
+                        const p = PLATFORMS[c.platform];
+                        const t = c.startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                        return `<div class="week-contest-pill ${p.cls}" onclick="window.open('${c.url}','_blank')" title="${c.name}">${t} · ${c.name.slice(0, 28)}${c.name.length > 28 ? '…' : ''}</div>`;
+                    }).join('')
+                    : `<div class="no-contests">No contests</div>`;
+                html += `<div class="week-day${isToday ? ' today-day' : ''}">
+      <div class="week-label">
+        <div class="week-label-day">${days[d.getDay()].slice(0, 3)}</div>
+        <div class="week-label-date">${d.getDate()}</div>
+        <div class="week-label-tag">${isToday ? 'TODAY' : i === 1 ? 'TMRW' : ''}</div>
+      </div>
+      <div class="week-contests">${pillsHtml}</div>
+    </div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ========= VIEWS =========
+        function switchView(view, btn) {
+            closeCalPopover();
+            currentView = view;
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+
+            // Desktop nav
+            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+            // Mobile nav
+            document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            if (view === 'calendar') {
+                if (allContests.length) renderCalendar();
+            }
+            if (view === 'weekly') {
+                if (allContests.length) renderWeekly();
+            }
+
+            // Smooth scroll so the section top is just below the sticky nav
+            requestAnimationFrame(() => {
+                const panel = document.getElementById('view-' + view);
+                const navH = document.querySelector('nav').offsetHeight;
+                // scroll to main-content top (just above the panel)
+                const mainContent = document.querySelector('.main-content');
+                const y = mainContent.getBoundingClientRect().top + window.scrollY - navH - 8;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            });
+        }
+
+        // ========= THEME =========
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+
+            // Disable ALL transitions instantly, switch theme, re-enable after 1 frame
+            document.body.classList.add('no-transition');
+            html.dataset.theme = next;
+
+            const sunIcon = document.getElementById('icon-sun');
+            const moonIcon = document.getElementById('icon-moon');
+            if (next === 'light') { sunIcon.style.display = 'block'; moonIcon.style.display = 'none'; }
+            else { sunIcon.style.display = 'none'; moonIcon.style.display = 'block'; }
+
+            localStorage.setItem('ct-theme', next);
+
+            // Re-enable transitions after paint
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    document.body.classList.remove('no-transition');
+                });
+            });
+        }
+
+        // ========= REFRESH =========
+        function handleRefresh() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('spinning');
+            setTimeout(() => {
+                btn.classList.remove('spinning');
+                showToast('Data refreshed');
+            }, 1200);
+        }
+
+        // ========= INIT =========
+        async function init() {
+            const saved = localStorage.getItem('ct-theme') || 'dark';
+            document.documentElement.dataset.theme = saved;
+            const sunIcon = document.getElementById('icon-sun');
+            const moonIcon = document.getElementById('icon-moon');
+            if (saved === 'light') { sunIcon.style.display = 'block'; moonIcon.style.display = 'none'; }
+            else { sunIcon.style.display = 'none'; moonIcon.style.display = 'block'; }
+
+            try {
+                // Initial load from cache to show something immediately
+                const cached = localStorage.getItem('ct-data');
+                if (cached) {
+                    const data = JSON.parse(cached);
+                    allContests = data.map(c => ({
+                        ...c,
+                        startTime: new Date(c.startTime),
+                        endTime: new Date(c.endTime)
+                    }));
+                    filteredContests = [...allContests];
+                    renderMarquee();
+                    renderStats();
+                    renderContests();
+                }
+
+                // Fetch real-time data
+                const [cfContests, extContests] = await Promise.all([
+                    fetchCodeforcesContests(),
+                    fetchExternalContests()
+                ]);
+
+                // Combine results
+                let combined = [...cfContests, ...extContests];
+
+                // If some platforms missing (API failure/empty), add deterministic fallbacks
+                if (!combined.some(c => c.platform === 'leetcode')) combined = combined.concat(generateLeetCodeFallback());
+                if (!combined.some(c => c.platform === 'codechef' || c.platform === 'gfg')) {
+                    combined = combined.concat(generateContestData());
+                }
+
+                // Remove duplicates and filter past contests
+                const finalContests = [];
+                const seenIds = new Set();
+                const now = Date.now();
+
+                combined.sort((a, b) => a.startTime - b.startTime).forEach(c => {
+                    const status = getStatus(c);
+                    if (status !== 'ended' && !seenIds.has(c.id)) {
+                        finalContests.push(c);
+                        seenIds.add(c.id);
+                    }
+                });
+
+                allContests = finalContests;
+                filteredContests = [...allContests];
+
+                // Cache the results
+                localStorage.setItem('ct-data', JSON.stringify(allContests));
+
+                // Final Render
+                renderMarquee();
+                renderStats();
+                renderContests();
+
+                // If on calendar/weekly view, refresh them too
+                if (currentView === 'calendar') renderCalendar();
+                if (currentView === 'weekly') renderWeekly();
+
+                // Setup live update interval
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownInterval = setInterval(() => {
+                    updateCountdowns();
+                    updateStats();
+                }, 1000);
+
+            } catch (err) {
+                console.error('Initialization failed:', err);
+                // Fallback to dummy data generation if everything fails
+                allContests = [];
+                renderContests();
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    init(); // Re-sync on tab focus
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
